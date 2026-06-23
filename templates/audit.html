@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Shelf - Plano.AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        body {
+            background:
+                radial-gradient(circle at top left, rgba(0, 122, 255, 0.08), transparent 30rem),
+                linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 100%);
+            color: #1d1d1f;
+        }
+        .surface {
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .muted { color: #6e6e73; }
+        .apple-blue { color: #007aff; }
+        .apple-blue-bg { background: #007aff; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f5f5f7; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #aeb4bf; }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-blue-500 selection:text-white"
+      x-data="auditApp()" x-cloak>
+
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-3">
+        <template x-for="toast in toasts" :key="toast.id">
+            <div x-transition
+                 class="surface max-w-sm rounded-2xl px-4 py-3 text-sm font-medium"
+                 :class="toast.type === 'success' ? 'text-emerald-600' : 'text-rose-600'"
+                 x-text="toast.message"></div>
+        </template>
+    </div>
+
+    <header class="sticky top-0 z-30 border-b border-gray-200 bg-white/80 backdrop-blur-xl">
+        <div class="max-w-[1600px] mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold muted hover:text-gray-950 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7"></path></svg>
+                    Dashboard
+                </a>
+                <div class="h-5 w-px bg-gray-200"></div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Shelf Audit</h1>
+                    <p class="text-xs muted">
+                        <span x-text="detail.pharmacy_code"></span>
+                        <span class="mx-1">/</span>
+                        <span class="font-mono" x-text="detail.gondola_code"></span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-3">
+                <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-wider muted font-semibold">Overall F1</p>
+                    <p class="text-sm font-bold" :class="numberValue(detail.overall_f1) < benchmark ? 'text-rose-600' : 'text-emerald-600'"
+                       x-text="formatNumber(detail.overall_f1, 3)"></p>
+                </div>
+                <div class="h-8 w-px bg-gray-200"></div>
+                <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-wider muted font-semibold">Report Rows</p>
+                    <p class="text-sm font-bold" x-text="reportRows.length"></p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1600px] mx-auto px-5 lg:px-8 py-6">
+        <section class="grid grid-cols-1 xl:grid-cols-[minmax(380px,0.82fr)_minmax(0,1.18fr)] gap-6 items-start">
+            <div class="space-y-6 xl:sticky xl:top-24">
+                <section class="surface rounded-3xl overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-bold">Captured Images</h2>
+                            <p class="text-xs muted">Top and bottom sections from the source upload.</p>
+                        </div>
+                        <span class="text-[10px] px-2 py-1 rounded-full bg-blue-50 text-blue-600 font-bold uppercase tracking-wide"
+                              x-text="formatCoverage(detail.coverage)"></span>
+                    </div>
+
+                    <div class="p-5 space-y-5">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider muted">Top Half</span>
+                                <span class="text-[10px] muted font-mono" x-text="shortId(detail.top_photo_result_id)"></span>
+                            </div>
+                            <button type="button" class="block w-full overflow-hidden rounded-2xl bg-gray-100"
+                                    @click="openImageOverlay(detail.top_image_url)">
+                                <img :src="imageSrc(detail.top_image_url)"
+                                     class="w-full max-h-[34vh] object-contain mx-auto"
+                                     alt="Top half shelf image">
+                            </button>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider muted">Bottom Half</span>
+                                <span class="text-[10px] muted font-mono" x-text="shortId(detail.bottom_photo_result_id)"></span>
+                            </div>
+                            <button type="button" class="block w-full overflow-hidden rounded-2xl bg-gray-100"
+                                    @click="openImageOverlay(detail.bottom_image_url)">
+                                <img :src="imageSrc(detail.bottom_image_url)"
+                                     class="w-full max-h-[34vh] object-contain mx-auto"
+                                     alt="Bottom half shelf image">
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="surface rounded-3xl p-5">
+                    <div class="flex items-start justify-between gap-4 mb-4">
+                        <div>
+                            <h2 class="text-sm font-bold">Submit Manual Audit Decision</h2>
+                            <p class="text-xs muted mt-1">Review the images and table, then publish the decision.</p>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase border"
+                              :class="reviewStatusClass(reviewForm.status)"
+                              x-text="reviewForm.status"></span>
+                    </div>
+
+                    <form @submit.prevent="submitReview()" class="space-y-4">
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" @click="reviewForm.status = 'pending'"
+                                    class="py-2.5 rounded-xl border text-xs font-bold transition"
+                                    :class="reviewForm.status === 'pending' ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-white border-gray-200 muted hover:border-gray-300'">
+                                Pending
+                            </button>
+                            <button type="button" @click="reviewForm.status = 'approved'"
+                                    class="py-2.5 rounded-xl border text-xs font-bold transition"
+                                    :class="reviewForm.status === 'approved' ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-gray-200 muted hover:border-gray-300'">
+                                Approve
+                            </button>
+                            <button type="button" @click="reviewForm.status = 'rejected'"
+                                    class="py-2.5 rounded-xl border text-xs font-bold transition"
+                                    :class="reviewForm.status === 'rejected' ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-white border-gray-200 muted hover:border-gray-300'">
+                                Reject
+                            </button>
+                        </div>
+
+                        <textarea x-model="reviewForm.reason" required
+                                  placeholder="Write the reviewer comment here..."
+                                  class="w-full h-28 resize-none rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100"></textarea>
+
+                        <button type="submit" :disabled="reviewForm.submitting"
+                                class="w-full apple-blue-bg text-white py-3 rounded-2xl font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-500 transition">
+                            <span x-text="reviewForm.submitting ? 'Publishing...' : 'Publish Audit Decision'"></span>
+                        </button>
+                    </form>
+                </section>
+
+                <section class="surface rounded-3xl p-5">
+                    <h2 class="text-sm font-bold mb-3">Audit History</h2>
+                    <template x-if="reviews.length === 0">
+                        <p class="text-sm muted">No previous manual audits recorded.</p>
+                    </template>
+                    <div class="space-y-3">
+                        <template x-for="rev in reviews" :key="rev.id || `${rev.status}-${rev.created_at}`">
+                            <div class="border-l-2 pl-3" :class="historyBorderClass(rev.status)">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-xs font-bold uppercase" x-text="normalizeReviewStatus(rev.status)"></span>
+                                    <span class="text-[10px] muted" x-text="formatDate(rev.created_at)"></span>
+                                </div>
+                                <p class="text-xs muted mt-1" x-text="rev.reason || 'No comment'"></p>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+            </div>
+
+            <section class="surface rounded-3xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-bold">Detailed AI Report</h2>
+                        <p class="text-xs muted">Product-level result table for this gondola.</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="px-3 py-2 rounded-2xl bg-gray-50">
+                            <p class="text-[10px] uppercase tracking-wider muted font-bold">F1</p>
+                            <p class="text-sm font-bold" x-text="formatNumber(detail.overall_f1, 3)"></p>
+                        </div>
+                        <div class="px-3 py-2 rounded-2xl bg-gray-50">
+                            <p class="text-[10px] uppercase tracking-wider muted font-bold">Rows</p>
+                            <p class="text-sm font-bold" x-text="reportRows.length"></p>
+                        </div>
+                        <div class="px-3 py-2 rounded-2xl bg-gray-50">
+                            <p class="text-[10px] uppercase tracking-wider muted font-bold">Below?</p>
+                            <p class="text-sm font-bold" :class="numberValue(detail.overall_f1) < benchmark ? 'text-rose-600' : 'text-emerald-600'"
+                               x-text="numberValue(detail.overall_f1) < benchmark ? 'Yes' : 'No'"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-5 py-3 border-b border-gray-200">
+                    <div class="inline-flex rounded-2xl bg-gray-100 p-1">
+                        <button type="button"
+                                @click="activeReportTab = 'details'"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition"
+                                :class="activeReportTab === 'details' ? 'bg-white shadow-sm text-gray-950' : 'muted hover:text-gray-950'">
+                            Report Details
+                        </button>
+                        <button type="button"
+                                @click="activeReportTab = 'shelf_scores'"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition"
+                                :class="activeReportTab === 'shelf_scores' ? 'bg-white shadow-sm text-gray-950' : 'muted hover:text-gray-950'">
+                            Shelf Score Summary
+                        </button>
+                        <button type="button"
+                                @click="activeReportTab = 'planogram'"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition"
+                                :class="activeReportTab === 'planogram' ? 'bg-white shadow-sm text-gray-950' : 'muted hover:text-gray-950'">
+                            Planogram
+                        </button>
+                    </div>
+                </div>
+
+                <div x-show="activeReportTab === 'details'" class="px-5 py-4 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="block">
+                        <span class="block text-[10px] uppercase tracking-wider muted font-bold mb-1.5">Filter by Status</span>
+                        <select x-model="reportStatusFilter"
+                                class="w-full rounded-2xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100">
+                            <option value="all">All status</option>
+                            <template x-for="status in reportStatusOptions" :key="status">
+                                <option :value="status" x-text="status"></option>
+                            </template>
+                        </select>
+                    </label>
+
+                    <label class="block">
+                        <span class="block text-[10px] uppercase tracking-wider muted font-bold mb-1.5">Filter by Shelf</span>
+                        <select x-model="reportShelfFilter"
+                                class="w-full rounded-2xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100">
+                            <option value="all">All shelves</option>
+                            <template x-for="shelf in reportShelfOptions" :key="shelf">
+                                <option :value="shelf" x-text="'Shelf ' + shelf"></option>
+                            </template>
+                        </select>
+                    </label>
+                </div>
+
+                <div x-show="activeReportTab === 'details'">
+                    <template x-if="filteredReportRows.length === 0">
+                        <div class="p-8 text-sm muted">No detailed report rows were found for this gondola.</div>
+                    </template>
+
+                    <template x-if="filteredReportRows.length > 0">
+                        <div class="overflow-y-auto max-h-[calc(100vh-16rem)]">
+                            <table class="w-full table-fixed text-left border-collapse text-xs">
+                                <thead class="sticky top-0 bg-gray-50 z-10">
+                                    <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wider">
+                                        <th class="py-3 px-3 w-[8%]">Row</th>
+                                        <th class="py-3 px-3 w-[9%]">Shelf</th>
+                                        <th class="py-3 px-3 w-[16%]">SKU</th>
+                                        <th class="py-3 px-3 w-[37%]">Product</th>
+                                        <th class="py-3 px-3 w-[10%]">Position</th>
+                                        <th class="py-3 px-3 w-[9%]">Stock</th>
+                                        <th class="py-3 px-3 w-[11%]">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <template x-for="(item, idx) in filteredReportRows" :key="`${item.row || idx}-${item.sku_code || item.product_name || idx}`">
+                                        <tr class="hover:bg-gray-50 transition">
+                                            <td class="py-3 px-3 font-mono muted break-words" x-text="fieldValue(item, 'row') || idx + 1"></td>
+                                            <td class="py-3 px-3 font-mono muted break-words" x-text="fieldValue(item, 'shelf')"></td>
+                                            <td class="py-3 px-3 font-mono muted break-words" x-text="fieldValue(item, 'sku_code')"></td>
+                                            <td class="py-3 px-3 font-semibold text-gray-900 whitespace-normal break-words" x-text="fieldValue(item, 'product_name')"></td>
+                                            <td class="py-3 px-3 font-mono muted break-words" x-text="fieldValue(item, 'position')"></td>
+                                            <td class="py-3 px-3 font-mono muted break-words" x-text="fieldValue(item, 'stock')"></td>
+                                            <td class="py-3 px-3">
+                                                <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase border"
+                                                      :class="reportStatusClass(fieldValue(item, 'status'))"
+                                                      x-text="fieldValue(item, 'status') || 'N/A'"></span>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+
+                <div x-show="activeReportTab === 'shelf_scores'">
+                    <template x-if="shelfMetrics.length === 0">
+                        <div class="p-8 text-sm muted">No per-shelf metrics were found for this gondola.</div>
+                    </template>
+
+                    <template x-if="shelfMetrics.length > 0">
+                        <div class="overflow-y-auto max-h-[calc(100vh-16rem)]">
+                            <table class="w-full table-fixed text-left border-collapse text-xs">
+                                <thead class="sticky top-0 bg-gray-50 z-10">
+                                    <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wider">
+                                        <th class="py-3 px-3 w-[10%]">Shelf</th>
+                                        <th class="py-3 px-3 w-[14%]">Precision</th>
+                                        <th class="py-3 px-3 w-[14%]">Recall</th>
+                                        <th class="py-3 px-3 w-[14%]">F1</th>
+                                        <th class="py-3 px-3 w-[12%]">OK</th>
+                                        <th class="py-3 px-3 w-[12%]">Missing</th>
+                                        <th class="py-3 px-3 w-[12%]">Over</th>
+                                        <th class="py-3 px-3 w-[12%]">Unexpected</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <template x-for="metric in shelfMetrics" :key="metric.shelf || metric.gondola">
+                                        <tr class="hover:bg-gray-50 transition">
+                                            <td class="py-3 px-3 font-mono muted" x-text="metric.shelf || '-'"></td>
+                                            <td class="py-3 px-3 font-mono muted" x-text="formatNumber(metric.precision, 3)"></td>
+                                            <td class="py-3 px-3 font-mono muted" x-text="formatNumber(metric.recall, 3)"></td>
+                                            <td class="py-3 px-3">
+                                                <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase border"
+                                                      :class="metricClass(metric.f1)"
+                                                      x-text="formatNumber(metric.f1, 3)"></span>
+                                            </td>
+                                            <td class="py-3 px-3 font-mono text-emerald-700" x-text="metric.ok ?? 0"></td>
+                                            <td class="py-3 px-3 font-mono text-rose-700" x-text="metric.missing ?? 0"></td>
+                                            <td class="py-3 px-3 font-mono text-amber-700" x-text="metric.over ?? 0"></td>
+                                            <td class="py-3 px-3 font-mono muted" x-text="metric.unexpected ?? 0"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+
+                <div x-show="activeReportTab === 'planogram'" class="h-[calc(100vh-16rem)]">
+                    <template x-if="planograms.length === 0">
+                        <div class="p-8 text-sm muted">No planogram draft image was found for this gondola code.</div>
+                    </template>
+
+                    <template x-if="planograms.length > 0">
+                        <div class="h-full p-5">
+                            <template x-for="planogram in planograms" :key="planogram.id">
+                                <div class="h-full flex flex-col">
+                                    <div class="flex items-center justify-between gap-3 mb-2">
+                                        <h3 class="text-xs font-bold uppercase tracking-wider muted">Planogram</h3>
+                                        <span class="text-[10px] px-2 py-1 rounded-full bg-gray-50 border border-gray-200 muted font-mono"
+                                              x-text="planogram.gondola_code"></span>
+                                    </div>
+                                    <template x-if="isDriveUrl(planogram.image_url)">
+                                        <div class="flex-1 w-full overflow-hidden rounded-2xl bg-gray-100 border border-gray-200">
+                                            <iframe :src="drivePreviewUrl(planogram.image_url)"
+                                                    class="w-full h-full bg-white"
+                                                    allow="autoplay"
+                                                    loading="lazy"
+                                                    title="Planogram draft image"></iframe>
+                                        </div>
+                                    </template>
+                                    <template x-if="!isDriveUrl(planogram.image_url)">
+                                        <button type="button"
+                                                class="flex-1 block w-full overflow-hidden rounded-2xl bg-gray-100 border border-gray-200"
+                                                @click="openImageOverlay(displayImageUrl(planogram.image_url))">
+                                            <img :src="imageSrc(planogram.image_url)"
+                                                 class="w-full h-full object-contain mx-auto"
+                                                 alt="Planogram draft image">
+                                        </button>
+                                    </template>
+                                    <a :href="planogram.image_url"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="inline-flex mt-2 text-xs font-bold text-blue-600 hover:text-blue-500">
+                                        Open original image
+                                    </a>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div x-show="zoomModal.open"
+         class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-zoom-out"
+         @click="zoomModal.open = false"
+         @keydown.escape.window="zoomModal.open = false"
+         x-transition>
+        <button @click.stop="zoomModal.open = false"
+                class="absolute top-5 right-5 rounded-full bg-white/15 text-white p-3 hover:bg-white/25 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <img :src="zoomModal.url" class="max-h-[92vh] max-w-full object-contain rounded-2xl" alt="Expanded shelf image">
+    </div>
+
+    <script>
+        function auditApp() {
+            return {
+                detail: {{ detail | tojson | safe }},
+                reviews: ({{ reviews | tojson | safe }} || []).map(review => ({
+                    ...review,
+                    status: auditNormalizeStatus(review.status),
+                })),
+                planograms: {{ planograms | tojson | safe }} || [],
+                benchmark: {{ benchmark }},
+                toasts: [],
+                reviewForm: {
+                    status: auditNormalizeStatus(({{ reviews | tojson | safe }} || [])[0]?.status || 'approved'),
+                    reason: '',
+                    submitting: false,
+                },
+                reportStatusFilter: 'all',
+                reportShelfFilter: 'all',
+                activeReportTab: 'details',
+                zoomModal: {
+                    open: false,
+                    url: '',
+                },
+
+                get reportRows() {
+                    const reports = this.detail?.reports;
+                    if (Array.isArray(reports)) return reports;
+                    if (Array.isArray(reports?.rows)) return reports.rows;
+                    if (Array.isArray(reports?.items)) return reports.items;
+                    if (Array.isArray(reports?.details)) return reports.details;
+                    return [];
+                },
+
+                get shelfMetrics() {
+                    const directMetrics = this.detail?.metrics?.per_gondola_row;
+                    if (Array.isArray(directMetrics) && directMetrics.length > 0) {
+                        return [...directMetrics].sort((a, b) => String(a.shelf || '').localeCompare(String(b.shelf || ''), undefined, { numeric: true }));
+                    }
+
+                    const grouped = {};
+                    this.reportRows.forEach(row => {
+                        const shelf = String(this.fieldValue(row, 'shelf')).trim();
+                        if (!shelf || shelf === '-') return;
+                        if (!grouped[shelf]) {
+                            grouped[shelf] = { shelf, ok: 0, missing: 0, over: 0, unexpected: 0 };
+                        }
+                        const status = String(this.fieldValue(row, 'status')).trim().toLowerCase();
+                        if (status === 'ok') grouped[shelf].ok += 1;
+                        else if (status === 'missing') grouped[shelf].missing += 1;
+                        else if (status === 'over') grouped[shelf].over += 1;
+                        else if (status === 'unexpected') grouped[shelf].unexpected += 1;
+                    });
+
+                    return Object.values(grouped).sort((a, b) => String(a.shelf || '').localeCompare(String(b.shelf || ''), undefined, { numeric: true }));
+                },
+
+                get reportStatusOptions() {
+                    return [...new Set(
+                        this.reportRows
+                            .map(row => String(this.fieldValue(row, 'status')).trim())
+                            .filter(value => value && value !== '-')
+                    )].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                },
+
+                get reportShelfOptions() {
+                    return [...new Set(
+                        this.reportRows
+                            .map(row => String(this.fieldValue(row, 'shelf')).trim())
+                            .filter(value => value && value !== '-')
+                    )].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                },
+
+                get filteredReportRows() {
+                    return this.reportRows.filter(row => {
+                        const status = String(this.fieldValue(row, 'status')).trim();
+                        const shelf = String(this.fieldValue(row, 'shelf')).trim();
+                        const matchesStatus = this.reportStatusFilter === 'all' || status === this.reportStatusFilter;
+                        const matchesShelf = this.reportShelfFilter === 'all' || shelf === this.reportShelfFilter;
+                        return matchesStatus && matchesShelf;
+                    });
+                },
+
+                normalizeReviewStatus(status) {
+                    return auditNormalizeStatus(status);
+                },
+
+                fieldValue(item, field) {
+                    const value = item?.[field];
+                    return value === undefined || value === null || value === '' ? '-' : value;
+                },
+
+                numberValue(value) {
+                    const parsed = Number(value);
+                    return Number.isFinite(parsed) ? parsed : 0;
+                },
+
+                formatNumber(value, digits = 1) {
+                    const parsed = Number(value);
+                    return Number.isFinite(parsed) ? parsed.toFixed(digits) : '-';
+                },
+
+                formatCoverage(value) {
+                    const parsed = Number(value);
+                    return Number.isFinite(parsed) ? parsed.toFixed(1) + '%' : String(value || '-');
+                },
+
+                shortId(value) {
+                    return value ? String(value).slice(0, 8) : 'N/A';
+                },
+
+                imageSrc(value) {
+                    return this.displayImageUrl(value) || 'https://via.placeholder.com/900x650/f5f5f7/86868b?text=No+Image+Available';
+                },
+
+                displayImageUrl(value) {
+                    if (!value) return '';
+                    const rawUrl = String(value).trim();
+                    try {
+                        const url = new URL(rawUrl);
+                        if (url.hostname.includes('drive.google.com')) {
+                            let fileId = url.searchParams.get('id');
+                            if (!fileId) {
+                                const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+                                fileId = match?.[1];
+                            }
+                            if (fileId) {
+                                return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w2000`;
+                            }
+                        }
+                    } catch (e) {}
+                    return rawUrl;
+                },
+
+                isDriveUrl(value) {
+                    if (!value) return false;
+                    try {
+                        return new URL(String(value).trim()).hostname.includes('drive.google.com');
+                    } catch (e) {
+                        return false;
+                    }
+                },
+
+                driveFileId(value) {
+                    if (!value) return '';
+                    try {
+                        const url = new URL(String(value).trim());
+                        let fileId = url.searchParams.get('id');
+                        if (!fileId) {
+                            const match = url.pathname.match(/\/file\/d\/([^/]+)/);
+                            fileId = match?.[1] || '';
+                        }
+                        return fileId;
+                    } catch (e) {
+                        return '';
+                    }
+                },
+
+                drivePreviewUrl(value) {
+                    const fileId = this.driveFileId(value);
+                    return fileId ? `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview` : this.displayImageUrl(value);
+                },
+
+                formatDate(value) {
+                    return value ? new Date(value).toLocaleString() : '';
+                },
+
+                openImageOverlay(imageUrl) {
+                    if (!imageUrl) return;
+                    this.zoomModal.url = imageUrl;
+                    this.zoomModal.open = true;
+                },
+
+                reportStatusClass(status) {
+                    const value = String(status || '').trim().toLowerCase();
+                    if (value === 'ok' || value === 'match' || value === 'matched') {
+                        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    }
+                    if (value === 'missing' || value === 'unexpected' || value === 'error') {
+                        return 'bg-rose-50 text-rose-700 border-rose-200';
+                    }
+                    if (value === 'over' || value === 'warning') {
+                        return 'bg-amber-50 text-amber-700 border-amber-200';
+                    }
+                    return 'bg-gray-50 text-gray-600 border-gray-200';
+                },
+
+                metricClass(value) {
+                    const score = this.numberValue(value);
+                    if (score <= 0) return 'bg-gray-50 text-gray-600 border-gray-200';
+                    if (score < this.benchmark) return 'bg-rose-50 text-rose-700 border-rose-200';
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                },
+
+                reviewStatusClass(status) {
+                    const value = this.normalizeReviewStatus(status);
+                    if (value === 'approved') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    if (value === 'rejected') return 'bg-rose-50 text-rose-700 border-rose-200';
+                    return 'bg-amber-50 text-amber-700 border-amber-200';
+                },
+
+                historyBorderClass(status) {
+                    const value = this.normalizeReviewStatus(status);
+                    if (value === 'approved') return 'border-emerald-400';
+                    if (value === 'rejected') return 'border-rose-400';
+                    return 'border-amber-400';
+                },
+
+                async submitReview() {
+                    if (this.reviewForm.submitting) return;
+                    this.reviewForm.submitting = true;
+
+                    try {
+                        const response = await fetch('/api/save-review', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                pharmacy_code: this.detail.pharmacy_code,
+                                gondola_code: this.detail.gondola_code,
+                                status: this.reviewForm.status,
+                                reason: this.reviewForm.reason,
+                                reviewed_by: 'admin_dashboard',
+                            }),
+                        });
+
+                        if (!response.ok) {
+                            let message = 'API submission rejected.';
+                            try {
+                                const errorData = await response.json();
+                                message = errorData.detail || message;
+                            } catch (e) {}
+                            throw new Error(message);
+                        }
+
+                        const data = await response.json();
+                        const savedReview = {
+                            ...data.saved_review,
+                            status: this.normalizeReviewStatus(data.saved_review?.status),
+                        };
+                        this.reviews.unshift(savedReview);
+                        this.reviewForm.reason = '';
+                        this.reviewForm.status = savedReview.status;
+                        this.showToast('Manual audit published successfully.', 'success');
+                    } catch (error) {
+                        this.showToast('Could not save audit submission: ' + error.message, 'error');
+                    } finally {
+                        this.reviewForm.submitting = false;
+                    }
+                },
+
+                showToast(message, type = 'success') {
+                    const id = Date.now();
+                    this.toasts.push({ id, message, type });
+                    setTimeout(() => {
+                        this.toasts = this.toasts.filter(toast => toast.id !== id);
+                    }, 4500);
+                },
+            };
+        }
+
+        function auditNormalizeStatus(status) {
+            const value = String(status || '').trim().toLowerCase();
+            if (value === 'accepted') return 'approved';
+            if (['pending', 'approved', 'rejected'].includes(value)) return value;
+            return 'pending';
+        }
+    </script>
+</body>
+</html>

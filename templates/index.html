@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano.AI - Shelf Audit Dashboard</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Custom Scrollbar & Aesthetics -->
+    <style>
+        [x-cloak] { display: none !important; }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #aeb4bf;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .apple-light {
+            background:
+                radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 28rem),
+                linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 100%);
+            color: #1d1d1f;
+        }
+        .apple-light .bg-slate-950,
+        .apple-light .bg-slate-950\/20,
+        .apple-light .bg-slate-950\/40,
+        .apple-light .bg-slate-950\/60 {
+            background-color: #ffffff !important;
+        }
+        .apple-light .bg-slate-950\/80 {
+            background-color: rgba(255, 255, 255, 0.86) !important;
+        }
+        .apple-light .bg-slate-900,
+        .apple-light .bg-slate-900\/10,
+        .apple-light .bg-slate-900\/20,
+        .apple-light .bg-slate-900\/30,
+        .apple-light .bg-slate-900\/40,
+        .apple-light .bg-slate-900\/60 {
+            background-color: rgba(255, 255, 255, 0.72) !important;
+        }
+        .apple-light .hover\:bg-slate-900:hover,
+        .apple-light .hover\:bg-slate-900\/20:hover {
+            background-color: #f5f5f7 !important;
+        }
+        .apple-light .border-slate-900,
+        .apple-light .border-slate-900\/60,
+        .apple-light .border-slate-800,
+        .apple-light .border-slate-800\/80 {
+            border-color: #e5e7eb !important;
+        }
+        .apple-light .hover\:border-slate-800:hover {
+            border-color: #d1d5db !important;
+        }
+        .apple-light .text-white,
+        .apple-light .text-slate-100,
+        .apple-light .text-slate-200,
+        .apple-light .text-slate-300 {
+            color: #1d1d1f !important;
+        }
+        .apple-light .text-slate-400,
+        .apple-light .text-slate-500,
+        .apple-light .text-slate-600 {
+            color: #6e6e73 !important;
+        }
+        .apple-light .placeholder-slate-500::placeholder,
+        .apple-light .placeholder-slate-600::placeholder {
+            color: #86868b !important;
+        }
+        .apple-light .divide-slate-900\/60 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #edf0f3 !important;
+        }
+        .apple-light input,
+        .apple-light select,
+        .apple-light textarea {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            color: #1d1d1f !important;
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.02);
+        }
+        .apple-light header {
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+        }
+        .apple-light header h1 {
+            background: none !important;
+            -webkit-text-fill-color: #1d1d1f;
+            color: #1d1d1f !important;
+        }
+        .apple-light main > section,
+        .apple-light aside > div,
+        .apple-light .glass-panel {
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+        }
+        .apple-light table thead tr {
+            background-color: #f8fafc !important;
+        }
+        .apple-light table tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+        .apple-light .shadow-indigo-600\/10,
+        .apple-light .shadow-indigo-500\/20 {
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.15) !important;
+        }
+        .apple-light .bg-indigo-600,
+        .apple-light .hover\:bg-indigo-600:hover {
+            background-color: #007aff !important;
+        }
+        .apple-light .hover\:bg-indigo-500:hover {
+            background-color: #0a84ff !important;
+        }
+        .apple-light .border-indigo-500,
+        .apple-light .border-indigo-500\/20,
+        .apple-light .focus\:border-indigo-500\/50:focus,
+        .apple-light .hover\:border-indigo-500:hover {
+            border-color: rgba(0, 122, 255, 0.32) !important;
+        }
+        .apple-light .bg-indigo-500,
+        .apple-light .bg-indigo-500\/5 {
+            background-color: rgba(0, 122, 255, 0.06) !important;
+        }
+        .apple-light .text-indigo-300,
+        .apple-light .text-indigo-400 {
+            color: #007aff !important;
+        }
+        .apple-light .ring-indigo-500\/30,
+        .apple-light .focus\:ring-indigo-500\/30:focus {
+            --tw-ring-color: rgba(0, 122, 255, 0.22) !important;
+        }
+    </style>
+</head>
+<body class="apple-light bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white"
+      x-data="dashboardApp()" x-init="init()" x-cloak>
+
+    <!-- Success Toast Notification -->
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-3">
+        <template x-for="toast in toasts" :key="toast.id">
+            <div x-transition:enter="transition ease-out duration-300 transform translate-y-2 opacity-0"
+                 x-transition:enter-end="transform translate-y-0 opacity-100"
+                 x-transition:leave="transition ease-in duration-200 transform translate-y-2 opacity-0"
+                 class="flex items-center gap-3 p-4 rounded-xl border shadow-lg glass-panel max-w-sm"
+                 :class="toast.type === 'success' ? 'border-emerald-500/30 text-emerald-400' : 'border-rose-500/30 text-rose-400'">
+                <!-- Icon -->
+                <svg x-show="toast.type === 'success'" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <svg x-show="toast.type === 'error'" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-sm font-medium text-slate-200" x-text="toast.message"></span>
+            </div>
+        </template>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="border-b border-slate-900 sticky top-0 z-30 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Branding Logo -->
+                <div class="h-9 w-9 rounded-lg bg-gradient-to-tr from-blue-500 to-sky-400 flex items-center justify-center shadow-md shadow-indigo-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">PLANO.AI</h1>
+                    <p class="text-[10px] text-indigo-400 uppercase tracking-widest font-semibold">Shelf Audit Operations</p>
+                </div>
+            </div>
+
+            <!-- Database Status Indicator -->
+            <div class="flex items-center justify-center h-8 w-8 rounded-full bg-slate-900 border border-slate-800 text-xs">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                          :class="mockMode ? 'bg-amber-400' : 'bg-emerald-400'"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2"
+                          :class="mockMode ? 'bg-amber-500' : 'bg-emerald-500'"></span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Summary Cards Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
+            <div class="p-6 rounded-2xl border border-slate-900 bg-slate-900/30 flex items-center justify-between hover:border-slate-800 transition duration-300">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Total Gondolas</p>
+                    <h3 class="text-3xl font-extrabold mt-1 text-white" x-text="stats.total">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-900 text-indigo-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-900 bg-slate-900/30 flex items-center justify-between hover:border-slate-800 transition duration-300">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Audit Completed</p>
+                    <h3 class="text-3xl font-extrabold mt-1 text-emerald-400" x-text="stats.accepted">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-900 text-emerald-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-900 bg-slate-900/30 flex items-center justify-between hover:border-slate-800 transition duration-300">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Rejections</p>
+                    <h3 class="text-3xl font-extrabold mt-1 text-rose-400" x-text="stats.rejected">0</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-900 text-rose-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-900 bg-slate-900/30 flex items-center justify-between hover:border-slate-800 transition duration-300">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">F1 Threshold</p>
+                    <h3 class="text-3xl font-extrabold mt-1 text-indigo-400" x-text="benchmark.toFixed(2)">0.80</h3>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-900 text-indigo-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Filtering & Controls Section -->
+        <section class="mb-6 flex flex-col gap-4 bg-slate-900/10 p-5 border border-slate-900 rounded-2xl">
+            <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_18rem] gap-3">
+                <!-- Text Search -->
+                <div class="relative w-full">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" placeholder="Search Pharmacy or Gondola Code..."
+                           x-model="searchQuery"
+                           class="w-full bg-slate-950 border border-slate-800/80 rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 transition duration-200">
+                </div>
+
+                <!-- Pharmacy Filter -->
+                <div class="relative w-full">
+                    <select x-model="selectedPharmacy"
+                            class="w-full appearance-none bg-slate-950 border border-slate-800/80 rounded-xl py-2.5 pl-3.5 pr-10 text-sm text-slate-200 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/30 transition duration-200">
+                        <option value="all">All pharmacies</option>
+                        <option value="14001">14001</option>
+                        <template x-for="pharmacy in pharmacyOptions.filter(pharmacy => pharmacy !== '14001')" :key="pharmacy">
+                            <option :value="pharmacy" x-text="pharmacy"></option>
+                        </template>
+                    </select>
+                    <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Custom Filters -->
+            <div class="flex flex-wrap gap-2 w-full">
+                <!-- Status Filter Pills -->
+                <button @click="filterStatus = 'all'" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold border transition duration-200"
+                        :class="filterStatus === 'all' ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800 hover:text-slate-200'">
+                    All
+                </button>
+                <button @click="filterStatus = 'pending'" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold border transition duration-200 flex items-center gap-1.5"
+                        :class="filterStatus === 'pending' ? 'bg-amber-600/30 border-amber-500/50 text-amber-300' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800 hover:text-slate-200'">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                    Pending
+                </button>
+                <button @click="filterStatus = 'approved'" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold border transition duration-200 flex items-center gap-1.5"
+                        :class="filterStatus === 'approved' ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-300' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800 hover:text-slate-200'">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    Approved
+                </button>
+                <button @click="filterStatus = 'rejected'" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold border transition duration-200 flex items-center gap-1.5"
+                        :class="filterStatus === 'rejected' ? 'bg-rose-600/30 border-rose-500/50 text-rose-300' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800 hover:text-slate-200'">
+                    <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
+                    Rejected
+                </button>
+
+                <!-- F1 Filter Divider -->
+                <div class="w-px h-8 bg-slate-900 mx-1 hidden md:block"></div>
+
+                <!-- Alert Threshold Filter -->
+                <button @click="filterF1 = (filterF1 === 'alert' ? 'all' : 'alert')" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold border transition duration-200 flex items-center gap-1.5"
+                        :class="filterF1 === 'alert' ? 'bg-rose-600 border-rose-500 text-white' : 'bg-slate-950 border-rose-950 text-rose-500 hover:border-rose-900'">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    F1 Below Threshold
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Gondola Results Table -->
+        <section class="border border-slate-900 rounded-2xl overflow-hidden glass-panel">
+            <div class="px-6 py-4 border-b border-slate-900 bg-slate-900/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Approval Progress</p>
+                    <h2 class="text-2xl font-extrabold text-slate-200 mt-1">
+                        <span x-text="approvalPercent"></span>
+                        <span class="text-sm font-semibold text-slate-400 ml-2"
+                              x-text="approvalStats.accepted + ' approved / ' + approvalStats.total + ' gondolas'"></span>
+                    </h2>
+                </div>
+                <div class="w-full sm:w-64">
+                    <div class="h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                        <div class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                             :style="'width: ' + approvalRatio + '%'"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-900 bg-slate-900/20 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                            <th class="py-4 px-6">Pharmacy</th>
+                            <th class="py-4 px-6">Gondola</th>
+                            <th class="py-4 px-6 text-center">F1 Score</th>
+                            <th class="py-4 px-6">Shelf Coverage</th>
+                            <th class="py-4 px-6">Audit Status</th>
+                            <th class="py-4 px-6 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-900/60 text-sm">
+                        <!-- Table Empty State -->
+                        <template x-if="filteredRows.length === 0">
+                            <tr>
+                                <td colspan="6" class="py-12 text-center text-slate-500">
+                                    <svg class="w-10 h-10 mx-auto mb-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <p class="font-medium text-slate-400">No matching gondola records found</p>
+                                    <p class="text-xs text-slate-600 mt-1">Try broadening your search keywords or filters</p>
+                                </td>
+                            </tr>
+                        </template>
+
+                        <!-- Data Row Loop -->
+                        <template x-for="row in filteredRows" :key="row.id">
+                            <tr class="hover:bg-slate-900/20 transition duration-150">
+                                <!-- Pharmacy -->
+                                <td class="py-4.5 px-6">
+                                    <span class="font-bold text-slate-200" x-text="row.pharmacy_code"></span>
+                                </td>
+                                <!-- Gondola -->
+                                <td class="py-4.5 px-6">
+                                    <span class="px-2.5 py-1 rounded bg-slate-900 text-indigo-400 font-mono text-xs border border-slate-800" x-text="row.gondola_code"></span>
+                                </td>
+                                <!-- F1 Accuracy -->
+                                <td class="py-4.5 px-6">
+                                    <div class="flex flex-col items-center">
+                                        <span class="font-semibold text-sm" 
+                                              :class="numberValue(row.overall_f1) < benchmark ? 'text-rose-400' : 'text-emerald-400'"
+                                              x-text="formatNumber(row.overall_f1, 3)">
+                                        </span>
+                                    </div>
+                                </td>
+                                <!-- Coverage -->
+                                <td class="py-4.5 px-6">
+                                    <span class="font-mono text-xs text-slate-400" x-text="formatCoverage(row.coverage)"></span>
+                                </td>
+                                <!-- Status Badge -->
+                                <td class="py-4.5 px-6">
+                                    <template x-if="normalizeReviewStatus(row.latest_review_status) === 'pending'">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 inline-flex items-center gap-1.5">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                                            Pending Audit
+                                        </span>
+                                    </template>
+                                    <template x-if="normalizeReviewStatus(row.latest_review_status) === 'approved'">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1.5"
+                                              :title="row.latest_review_reason">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                            Approved
+                                        </span>
+                                    </template>
+                                    <template x-if="normalizeReviewStatus(row.latest_review_status) === 'rejected'">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 inline-flex items-center gap-1.5"
+                                              :title="row.latest_review_reason">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
+                                            Rejected
+                                        </span>
+                                    </template>
+                                </td>
+                                <!-- Actions -->
+                                <td class="py-4.5 px-6 text-right">
+                                    <a :href="auditUrl(row)"
+                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-800 text-indigo-400 hover:bg-indigo-600 hover:text-white hover:border-indigo-500 transition duration-150 shadow-sm">
+                                        <span>Audit Shelf</span>
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Slide-Out Audit Details Drawer -->
+    <aside class="fixed inset-y-0 right-0 z-40 w-full max-w-3xl glass-panel border-l border-slate-900/80 shadow-2xl flex flex-col transition duration-300 ease-in-out transform"
+           x-show="isDetailOpen"
+           x-transition:enter="transition ease-out duration-300"
+           x-transition:enter-start="translate-x-full"
+           x-transition:enter-end="translate-x-0"
+           x-transition:leave="transition ease-in duration-200"
+           x-transition:leave-start="translate-x-0"
+           x-transition:leave-end="translate-x-full">
+        
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-slate-900 flex items-center justify-between bg-slate-950/80">
+            <div class="flex items-center gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>Shelf Audit</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-indigo-400 font-mono text-xs" x-text="activeDetail?.gondola_code"></span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5" x-text="'Pharmacy ID: ' + activeDetail?.pharmacy_code"></p>
+                </div>
+            </div>
+            
+            <button @click="isDetailOpen = false" 
+                    class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 transition duration-150">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Drawer Content (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Skeleton Loader -->
+            <template x-if="isLoadingDetail">
+                <div class="space-y-6 animate-pulse">
+                    <div class="h-48 bg-slate-900 rounded-xl"></div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="h-24 bg-slate-900 rounded-xl"></div>
+                        <div class="h-24 bg-slate-900 rounded-xl"></div>
+                    </div>
+                    <div class="h-32 bg-slate-900 rounded-xl"></div>
+                </div>
+            </template>
+
+            <!-- Audit Metrics & Visualizers -->
+            <template x-if="!isLoadingDetail && activeDetail">
+                <div class="space-y-6">
+                    
+                    <!-- Shelf Image Comparer -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Captured Source Images</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Top Half Image -->
+                            <div class="relative group rounded-xl overflow-hidden border border-slate-900 bg-slate-900/40">
+                                <div class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-950/80 border border-slate-800 text-indigo-300">
+                                    TOP HALF SECTION
+                                </div>
+                                <div class="overflow-hidden aspect-[4/3] bg-slate-950 flex items-center justify-center">
+                                    <img :src="activeDetail.top_image_url || 'https://via.placeholder.com/400x300/0f172a/cbd5e1?text=No+Image+Available'" 
+                                         class="w-full h-full object-cover transition duration-300 group-hover:scale-105 cursor-zoom-in"
+                                         @click="openImageOverlay(activeDetail.top_image_url)">
+                                </div>
+                                <div class="p-2.5 bg-slate-950/60 text-[10px] text-slate-400 font-mono flex justify-between border-t border-slate-900">
+                                    <span x-text="'ID: ' + (activeDetail.top_photo_result_id?.substring(0,8) || 'N/A')"></span>
+                                    <span x-text="activeDetail.top_created_at ? new Date(activeDetail.top_created_at).toLocaleTimeString() : 'N/A'"></span>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Half Image -->
+                            <div class="relative group rounded-xl overflow-hidden border border-slate-900 bg-slate-900/40">
+                                <div class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-950/80 border border-slate-800 text-indigo-300">
+                                    BOTTOM HALF SECTION
+                                </div>
+                                <div class="overflow-hidden aspect-[4/3] bg-slate-950 flex items-center justify-center">
+                                    <img :src="activeDetail.bottom_image_url || 'https://via.placeholder.com/400x300/0f172a/cbd5e1?text=No+Image+Available'" 
+                                         class="w-full h-full object-cover transition duration-300 group-hover:scale-105 cursor-zoom-in"
+                                         @click="openImageOverlay(activeDetail.bottom_image_url)">
+                                </div>
+                                <div class="p-2.5 bg-slate-950/60 text-[10px] text-slate-400 font-mono flex justify-between border-t border-slate-900">
+                                    <span x-text="'ID: ' + (activeDetail.bottom_photo_result_id?.substring(0,8) || 'N/A')"></span>
+                                    <span x-text="activeDetail.bottom_created_at ? new Date(activeDetail.bottom_created_at).toLocaleTimeString() : 'N/A'"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Score Cards -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl border border-slate-900 bg-slate-950/40 text-center">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Overall F1</span>
+                            <div class="text-xl font-bold mt-1" 
+                                 :class="numberValue(activeDetail.overall_f1) < benchmark ? 'text-rose-400' : 'text-emerald-400'"
+                                 x-text="formatNumber(activeDetail.overall_f1, 3)"></div>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-900 bg-slate-950/40 text-center">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Coverage</span>
+                            <div class="text-xl font-bold mt-1 text-indigo-400" x-text="formatCoverage(activeDetail.coverage)"></div>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-900 bg-slate-950/40 text-center">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">SKUs Evaluated</span>
+                            <div class="text-xl font-bold mt-1 text-slate-200" x-text="reportRows.length"></div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed AI Report Table -->
+                    <div class="p-5 rounded-xl border border-slate-900 bg-slate-950/40">
+                        <div class="flex items-center justify-between gap-3 mb-3.5">
+                            <div>
+                                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Detailed AI Report</h4>
+                                <p class="text-xs text-slate-500 mt-1">Product-level comparison used for audit review.</p>
+                            </div>
+                            <span class="text-[10px] px-2 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400"
+                                  x-text="reportRows.length + ' rows'"></span>
+                        </div>
+
+                        <template x-if="reportRows.length === 0">
+                            <div class="p-4 rounded-lg border border-slate-900 bg-slate-950/40 text-sm text-slate-500">
+                                No detailed report rows were found for this gondola.
+                            </div>
+                        </template>
+
+                        <template x-if="reportRows.length > 0">
+                            <div class="overflow-x-auto rounded-xl border border-slate-900">
+                                <table class="w-full min-w-[760px] text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-900 bg-slate-900/20 text-slate-400 uppercase tracking-wider">
+                                            <th class="py-3 px-3">Row</th>
+                                            <th class="py-3 px-3">Shelf</th>
+                                            <th class="py-3 px-3">SKU</th>
+                                            <th class="py-3 px-3">Product</th>
+                                            <th class="py-3 px-3">Position</th>
+                                            <th class="py-3 px-3">Stock</th>
+                                            <th class="py-3 px-3">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-900/60">
+                                        <template x-for="(item, idx) in reportRows" :key="`${item.row || idx}-${item.sku_code || item.product_name || idx}`">
+                                            <tr class="hover:bg-slate-900/20 transition duration-150">
+                                                <td class="py-2.5 px-3 font-mono text-slate-500" x-text="fieldValue(item, 'row') || idx + 1"></td>
+                                                <td class="py-2.5 px-3 font-mono text-slate-500" x-text="fieldValue(item, 'shelf')"></td>
+                                                <td class="py-2.5 px-3 font-mono text-slate-500" x-text="fieldValue(item, 'sku_code')"></td>
+                                                <td class="py-2.5 px-3 font-medium text-slate-200 max-w-[18rem] whitespace-normal" x-text="fieldValue(item, 'product_name')"></td>
+                                                <td class="py-2.5 px-3 font-mono text-slate-500" x-text="fieldValue(item, 'position')"></td>
+                                                <td class="py-2.5 px-3 font-mono text-slate-500" x-text="fieldValue(item, 'stock')"></td>
+                                                <td class="py-2.5 px-3">
+                                                    <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase border"
+                                                          :class="reportStatusClass(fieldValue(item, 'status'))"
+                                                          x-text="fieldValue(item, 'status') || 'N/A'"></span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Detection Details / Mismatch Log -->
+                    <div class="p-5 rounded-xl border border-slate-900 bg-slate-950/40">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3.5">Plano Bounding Box Mismatches</h4>
+                        
+                        <template x-if="mismatchRows.length === 0">
+                            <div class="flex items-center gap-3 p-4 rounded-lg bg-emerald-500/5 border border-emerald-500/10 text-emerald-400">
+                                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <div>
+                                    <p class="text-sm font-semibold">No separate mismatch summary</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Use the detailed AI report table above to review each SKU row.</p>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="mismatchRows.length > 0">
+                            <div class="space-y-2">
+                                <template x-for="mismatch in mismatchRows" :key="mismatch.issue">
+                                    <div class="p-3.5 rounded-lg border text-sm flex justify-between items-start gap-4"
+                                         :class="mismatch.severity === 'high' ? 'bg-rose-500/5 border-rose-500/10' : 'bg-amber-500/5 border-amber-500/10'">
+                                        <div class="flex flex-col">
+                                            <span class="font-bold text-slate-200" x-text="mismatch.shelf"></span>
+                                            <span class="text-xs text-slate-300 mt-1" x-text="mismatch.issue"></span>
+                                        </div>
+                                        <span class="text-[9px] px-2 py-0.5 rounded font-bold uppercase"
+                                              :class="mismatch.severity === 'high' ? 'bg-rose-500/10 text-rose-400' : 'bg-amber-500/10 text-amber-400'"
+                                              x-text="mismatch.severity"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Audit Review form -->
+                    <div class="p-5 rounded-xl border border-indigo-500/20 bg-indigo-500/5">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-3.5">Submit Manual Audit Decision</h4>
+                        <form @submit.prevent="submitReview()" class="space-y-4">
+                            <!-- Status buttons -->
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" @click="reviewForm.status = 'pending'"
+                                        class="py-2.5 rounded-lg border font-semibold text-xs transition duration-200"
+                                        :class="reviewForm.status === 'pending' ? 'bg-amber-600/30 border-amber-500 text-amber-300 shadow-inner' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'">
+                                    Pending Status
+                                </button>
+                                <button type="button" @click="reviewForm.status = 'approved'"
+                                        class="py-2.5 rounded-lg border font-semibold text-xs transition duration-200"
+                                        :class="reviewForm.status === 'approved' ? 'bg-emerald-600/30 border-emerald-500 text-emerald-300 shadow-inner' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'">
+                                    Approve / Compliant
+                                </button>
+                                <button type="button" @click="reviewForm.status = 'rejected'"
+                                        class="py-2.5 rounded-lg border font-semibold text-xs transition duration-200"
+                                        :class="reviewForm.status === 'rejected' ? 'bg-rose-600/30 border-rose-500 text-rose-300 shadow-inner' : 'bg-slate-950 border-slate-900 text-slate-400 hover:border-slate-800'">
+                                    Flag Rejection / Error
+                                </button>
+                            </div>
+
+                            <!-- Comment input -->
+                            <div>
+                                <textarea placeholder="Provide comment or reason for this audit classification..."
+                                          x-model="reviewForm.reason" required
+                                          class="w-full bg-slate-950 border border-slate-900 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500/50 transition duration-200 h-20 resize-none"></textarea>
+                            </div>
+
+                            <!-- Submit action button -->
+                            <button type="submit" :disabled="reviewForm.submitting"
+                                    class="w-full bg-indigo-600 border border-indigo-500 text-white py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase hover:bg-indigo-500 transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-indigo-600/10 flex items-center justify-center gap-2">
+                                <svg x-show="reviewForm.submitting" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                <span x-text="reviewForm.submitting ? 'Submitting Review...' : 'Publish Audit Decision'"></span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Audit Log Timeline -->
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Audit History Log</h4>
+                        
+                        <template x-if="reviews.length === 0">
+                            <p class="text-xs text-slate-500 italic">No previous manual audits recorded for this slot.</p>
+                        </template>
+
+                        <template x-if="reviews.length > 0">
+                            <div class="relative border-l border-slate-900 pl-4 ml-1 space-y-4">
+                                <template x-for="rev in reviews" :key="rev.id">
+                                    <div class="relative group">
+                                        <!-- Bullet Indicator -->
+                                        <div class="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border bg-slate-950"
+                                             :class="normalizeReviewStatus(rev.status) === 'approved' ? 'border-emerald-500' : (normalizeReviewStatus(rev.status) === 'rejected' ? 'border-rose-500' : 'border-amber-500')"></div>
+                                        
+                                        <!-- Log Details -->
+                                        <div class="p-3 bg-slate-950/20 border border-slate-900/60 rounded-lg text-xs space-y-1.5 hover:border-slate-800 transition duration-150">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-bold text-slate-300 uppercase tracking-wide" x-text="rev.status"></span>
+                                                <span class="text-[10px] text-slate-500" x-text="new Date(rev.created_at).toLocaleString()"></span>
+                                            </div>
+                                            <p class="text-slate-400" x-text="rev.reason"></p>
+                                            <div class="flex items-center gap-1 text-[10px] text-indigo-400">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                                <span x-text="'Auditor: ' + (rev.reviewed_by || 'Unknown')"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                </div>
+            </template>
+        </div>
+    </aside>
+
+    <!-- Source Image Zoom Modal Overlay -->
+    <div x-show="zoomModal.open" 
+         class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-sm cursor-zoom-out"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         @click="zoomModal.open = false"
+         @keydown.escape.window="zoomModal.open = false">
+        
+        <div class="relative max-w-5xl w-full max-h-screen flex flex-col justify-center">
+            <!-- Close Button -->
+            <button @click.stop="zoomModal.open = false" 
+                    class="absolute top-4 right-4 p-2.5 rounded-full bg-slate-900/60 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-900 transition duration-150 z-50">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <img :src="zoomModal.url" class="max-h-[90vh] object-contain rounded-xl mx-auto shadow-2xl border border-slate-900">
+        </div>
+    </div>
+
+
+    <!-- Alpine.js Controller Logic -->
+    <script>
+        function dashboardApp() {
+            // Read initial database data injected via Jinja2
+            const initialRows = {{ rows | tojson | safe }};
+            const benchmarkValue = {{ benchmark }};
+            const mockFlag = {{ mock_mode | tojson }};
+            const gondolaInventoryCounts = {{ gondola_inventory_counts | tojson | safe }};
+
+            return {
+                // Application State
+                mockMode: mockFlag,
+                benchmark: benchmarkValue,
+                gondolaInventoryCounts,
+                rows: initialRows,
+                toasts: [],
+                
+                // Filters & Search State
+                searchQuery: '',
+                selectedPharmacy: '14001',
+                filterStatus: 'all',
+                filterF1: 'all',
+                
+                // Drawer State
+                isDetailOpen: false,
+                isLoadingDetail: false,
+                activeDetail: null,
+                reviews: [],
+                
+                // Image zoom overlay state
+                zoomModal: {
+                    open: false,
+                    url: ''
+                },
+                
+                // Review Form State
+                reviewForm: {
+                    status: 'approved',
+                    reason: '',
+                    submitting: false
+                },
+                
+                // Reactive stats object
+                stats: {
+                    total: 0,
+                    accepted: 0,
+                    rejected: 0,
+                    pending: 0
+                },
+
+                init() {
+                    this.rows = this.rows.map(row => ({
+                        ...row,
+                        latest_review_status: this.normalizeReviewStatus(row.latest_review_status),
+                    }));
+                    if (!this.pharmacyOptions.includes(this.selectedPharmacy)) {
+                        this.selectedPharmacy = 'all';
+                    }
+                    this.calculateStats();
+                    // Load real review statuses after page renders (3 DB calls total, not N*3)
+                    this.loadReviewStatuses();
+                },
+
+                normalizeReviewStatus(status) {
+                    const value = String(status || '').trim().toLowerCase();
+                    if (value === 'accepted') return 'approved';
+                    if (['pending', 'approved', 'rejected'].includes(value)) return value;
+                    return 'pending';
+                },
+
+                statusKey(value) {
+                    return String(value || '').trim().toUpperCase();
+                },
+
+                get pharmacyOptions() {
+                    return [...new Set(
+                        this.rows
+                            .map(row => String(row.pharmacy_code || '').trim())
+                            .filter(Boolean)
+                    )].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                },
+
+                get approvalRatio() {
+                    if (!this.approvalStats.total) return 0;
+                    return Math.min(100, Math.round((this.approvalStats.accepted / this.approvalStats.total) * 1000) / 10);
+                },
+
+                get approvalPercent() {
+                    return this.approvalRatio.toFixed(1) + '%';
+                },
+
+                get approvalStats() {
+                    const rows = this.approvalScopeRows;
+                    return {
+                        total: this.approvalDenominator,
+                        accepted: rows.filter(row => this.normalizeReviewStatus(row.latest_review_status) === 'approved').length,
+                    };
+                },
+
+                get approvalScopeRows() {
+                    if (this.selectedPharmacy === 'all') return this.rows;
+                    return this.rows.filter(row => String(row.pharmacy_code || '').trim() === this.selectedPharmacy);
+                },
+
+                get approvalDenominator() {
+                    const counts = this.gondolaInventoryCounts || { total: 0, by_pharmacy: {} };
+                    if (this.selectedPharmacy === 'all') {
+                        return counts.total || this.rows.length;
+                    }
+                    return counts.by_pharmacy?.[this.selectedPharmacy] || this.approvalScopeRows.length;
+                },
+
+                get reportRows() {
+                    const reports = this.activeDetail?.reports;
+                    if (Array.isArray(reports)) return reports;
+                    if (Array.isArray(reports?.rows)) return reports.rows;
+                    if (Array.isArray(reports?.items)) return reports.items;
+                    if (Array.isArray(reports?.details)) return reports.details;
+                    return [];
+                },
+
+                get mismatchRows() {
+                    const reports = this.activeDetail?.reports;
+                    return Array.isArray(reports?.mismatches) ? reports.mismatches : [];
+                },
+
+                fieldValue(item, field) {
+                    const value = item?.[field];
+                    return value === undefined || value === null || value === '' ? '-' : value;
+                },
+
+                reportStatusClass(status) {
+                    const value = String(status || '').trim().toLowerCase();
+                    if (value === 'ok' || value === 'match' || value === 'matched') {
+                        return 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20';
+                    }
+                    if (value === 'missing' || value === 'unexpected' || value === 'error') {
+                        return 'bg-rose-500/10 text-rose-500 border-rose-500/20';
+                    }
+                    if (value === 'over' || value === 'warning') {
+                        return 'bg-amber-500/10 text-amber-500 border-amber-500/20';
+                    }
+                    return 'bg-slate-900 text-slate-500 border-slate-800';
+                },
+
+                numberValue(value) {
+                    const parsed = Number(value);
+                    return Number.isFinite(parsed) ? parsed : 0;
+                },
+
+                formatNumber(value, digits = 1) {
+                    const parsed = Number(value);
+                    return Number.isFinite(parsed) ? parsed.toFixed(digits) : '-';
+                },
+
+                coveragePercent(value) {
+                    const parsed = Number(value);
+                    if (!Number.isFinite(parsed)) return 100;
+                    return Math.max(0, Math.min(100, parsed));
+                },
+
+                formatCoverage(value) {
+                    const parsed = Number(value);
+                    return Number.isFinite(parsed) ? parsed.toFixed(1) + '%' : String(value || '-');
+                },
+
+                auditUrl(row) {
+                    const pharmacy = encodeURIComponent(String(row.pharmacy_code || ''));
+                    const gondola = encodeURIComponent(String(row.gondola_code || ''));
+                    return `/audit?pharmacy_code=${pharmacy}&gondola_code=${gondola}`;
+                },
+
+                async loadReviewStatuses() {
+                    try {
+                        const resp = await fetch('/api/review-statuses');
+                        if (!resp.ok) return;
+                        const statuses = await resp.json();
+
+                        const normalizedStatuses = {};
+                        Object.entries(statuses || {}).forEach(([pharmacyCode, gondolas]) => {
+                            const pharmacyKey = this.statusKey(pharmacyCode);
+                            normalizedStatuses[pharmacyKey] = {};
+                            Object.entries(gondolas || {}).forEach(([gondolaCode, review]) => {
+                                normalizedStatuses[pharmacyKey][this.statusKey(gondolaCode)] = review;
+                            });
+                        });
+
+                        // Patch each row in-place with its real status
+                        this.rows = this.rows.map(row => {
+                            const pharmMap = normalizedStatuses[this.statusKey(row.pharmacy_code)];
+                            const review = pharmMap?.[this.statusKey(row.gondola_code)];
+                            if (review) {
+                                return {
+                                    ...row,
+                                    latest_review_status: this.normalizeReviewStatus(review.status),
+                                    latest_review_reason: review.reason,
+                                };
+                            }
+                            return row;
+                        });
+                        this.calculateStats();
+                    } catch (e) {
+                        console.warn('Could not load review statuses:', e);
+                    }
+                },
+
+                calculateStats() {
+                    this.stats.total = this.rows.length;
+                    this.stats.accepted = this.rows.filter(r => this.normalizeReviewStatus(r.latest_review_status) === 'approved').length;
+                    this.stats.rejected = this.rows.filter(r => this.normalizeReviewStatus(r.latest_review_status) === 'rejected').length;
+                    this.stats.pending = this.rows.filter(r => this.normalizeReviewStatus(r.latest_review_status) === 'pending').length;
+                },
+
+                // Dynamic client-side filtering logic
+                get filteredRows() {
+                    return this.rows.filter(row => {
+                        // 1. Text Search matching
+                        const matchText = this.searchQuery.trim().toLowerCase();
+                        const matchesSearch = !matchText || 
+                            String(row.pharmacy_code || '').toLowerCase().includes(matchText) || 
+                            String(row.gondola_code || '').toLowerCase().includes(matchText);
+
+                        const matchesPharmacy = this.selectedPharmacy === 'all' ||
+                            String(row.pharmacy_code || '').trim() === this.selectedPharmacy;
+                        
+                        // 2. Status Badge Filter
+                        const matchesStatus = this.filterStatus === 'all' || 
+                            this.normalizeReviewStatus(row.latest_review_status) === this.filterStatus;
+                        
+                        // 3. F1 Score Alarm Filter
+                        const matchesF1 = this.filterF1 === 'all' || 
+                            (this.filterF1 === 'alert' && this.numberValue(row.overall_f1) < this.benchmark);
+                        
+                        return matchesSearch && matchesPharmacy && matchesStatus && matchesF1;
+                    });
+                },
+
+                // Open Gondola Details panel
+                async openGondola(pharmacyCode, gondolaCode) {
+                    this.isDetailOpen = true;
+                    this.isLoadingDetail = true;
+                    this.activeDetail = null;
+                    this.reviews = [];
+                    
+                    try {
+                        const response = await fetch(`/api/gondola-detail?pharmacy_code=${pharmacyCode}&gondola_code=${gondolaCode}`);
+                        if (!response.ok) throw new Error('Failed to fetch detailed data.');
+                        
+                        const data = await response.json();
+                        
+                        this.activeDetail = data.detail;
+                        this.reviews = (data.reviews || []).map(review => ({
+                            ...review,
+                            status: this.normalizeReviewStatus(review.status),
+                        }));
+
+                        // Sync row status with what the detail API returned (reviews array)
+                        if (this.reviews.length > 0) {
+                            const latest = this.reviews[0];
+                            const rowIdx = this.rows.findIndex(
+                                r => r.pharmacy_code === pharmacyCode && r.gondola_code === gondolaCode
+                            );
+                            if (rowIdx !== -1) {
+                                this.rows[rowIdx].latest_review_status = this.normalizeReviewStatus(latest.status);
+                                this.rows[rowIdx].latest_review_reason = latest.reason || '';
+                                this.rows = [...this.rows];
+                                this.calculateStats();
+                            }
+                        }
+                        
+                        // Set up initial form status matching its latest reviewed status (or default compliant)
+                        this.reviewForm.status = this.normalizeReviewStatus(this.reviews[0]?.status || 'approved');
+                        this.reviewForm.reason = '';
+                    } catch (error) {
+                        this.showToast('Could not load shelf information.', 'error');
+                        this.isDetailOpen = false;
+                    } finally {
+                        this.isLoadingDetail = false;
+                    }
+                },
+
+                // Open source image magnification screen
+                openImageOverlay(imageUrl) {
+                    if (!imageUrl) return;
+                    this.zoomModal.url = imageUrl;
+                    this.zoomModal.open = true;
+                },
+
+                // Save Audit Form Submission
+                async submitReview() {
+                    if (this.reviewForm.submitting) return;
+                    this.reviewForm.submitting = true;
+                    
+                    try {
+                        const payload = {
+                            pharmacy_code: this.activeDetail.pharmacy_code,
+                            gondola_code: this.activeDetail.gondola_code,
+                            status: this.reviewForm.status,
+                            reason: this.reviewForm.reason,
+                            reviewed_by: 'admin_dashboard'
+                        };
+                        
+                        const response = await fetch('/api/save-review', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        
+                        if (!response.ok) {
+                            let message = 'API submission rejected.';
+                            try {
+                                const errorData = await response.json();
+                                message = errorData.detail || message;
+                            } catch (e) {}
+                            throw new Error(message);
+                        }
+                        
+                        const data = await response.json();
+                        
+                        // Update lists and timelines in-memory (Instant responsiveness)
+                        const savedReview = {
+                            ...data.saved_review,
+                            status: this.normalizeReviewStatus(data.saved_review?.status),
+                        };
+                        this.reviews.unshift(savedReview);
+                        
+                        // Find this row inside our main table rows array and update it
+                        const rowIdx = this.rows.findIndex(
+                            r => r.pharmacy_code === this.activeDetail.pharmacy_code && 
+                                 r.gondola_code === this.activeDetail.gondola_code
+                        );
+                        if (rowIdx !== -1) {
+                            this.rows[rowIdx].latest_review_status = savedReview.status;
+                            this.rows[rowIdx].latest_review_reason = savedReview.reason;
+                            this.rows = [...this.rows]; // trigger reactivity trigger
+                        }
+                        
+                        this.calculateStats();
+                        this.showToast('Manual audit published successfully!', 'success');
+                        
+                        // Reset Form comments
+                        this.reviewForm.reason = '';
+                    } catch (error) {
+                        this.showToast('Could not save audit submission: ' + error.message, 'error');
+                    } finally {
+                        this.reviewForm.submitting = false;
+                    }
+                },
+
+                // Show dynamic self-clearing toast banner
+                showToast(message, type = 'success') {
+                    const id = Date.now();
+                    this.toasts.push({ id, message, type });
+                    setTimeout(() => {
+                        this.toasts = this.toasts.filter(t => t.id !== id);
+                    }, 4000);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
